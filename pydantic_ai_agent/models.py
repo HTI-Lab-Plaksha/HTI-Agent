@@ -80,11 +80,11 @@ class PlakshaPerson(BaseModel):
 
 class AppConfig(BaseModel):
     """Configuration settings for HTI Lab Agent."""
-    face_distance_threshold: float = 0.5
+    face_distance_threshold: float = 0.55
     consecutive_frames: int = 2
     process_nth_frame: int = 2
     camera_index: int = 0
-    enable_camera: bool = os.getenv("ENABLE_CAMERA", "0").lower() in ("1", "true", "yes")
+    enable_camera: bool = os.getenv("ENABLE_CAMERA", "1").lower() in ("1", "true", "yes")
     
     stt_model: str = "whisper-large-v3"
     llm_model: str = "openai/gpt-oss-20b"

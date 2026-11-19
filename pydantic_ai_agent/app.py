@@ -528,14 +528,17 @@ async def start_group_session_async(known_names_detected: List[str], unknown_cou
             "How was your day so far?"
         )
 
-        # Pre-load context if a known person is present
+        # Pre-load context and start Tavily background search for each recognized person
         if known_names_detected:
-            person = find_plaksha_person(known_names_detected[0])
-            if person:
-                session_context = person.to_conversational_summary()
-                asyncio.create_task(background_enrichment(known_names_detected[0], session_context))
-            else:
-                session_context = get_csv_context(known_names_detected[0])
+            combined_context = []
+            for name in known_names_detected:
+                person = find_plaksha_person(name)
+                ctx = person.to_conversational_summary() if person else get_csv_context(name)
+                if ctx:
+                    combined_context.append(f"Profile for {name}: {ctx}")
+                # Trigger non-blocking Tavily search for recent public research, news, and profile
+                asyncio.create_task(background_enrichment(name, ctx))
+            session_context = "\n\n".join(combined_context)
 
         await broadcast_event("ai_response", {"text": greeting_speech})
         await voice_service.speak(greeting_speech, broadcast_event)
@@ -829,8 +832,8 @@ def camera_loop():
                         group_frame_hits += 1
 
                     elapsed = time.time() - group_window_start
-                    # Once we have at least 3 hits across >= 1.0 second of stable presence
-                    if group_frame_hits >= 3 and elapsed >= 1.0:
+                    # Snappy recognition: once we have at least 2 stable hits across >= 0.6 seconds
+                    if group_frame_hits >= 2 and elapsed >= 0.6:
                         final_known = list(group_known_seen)
                         final_unknown = group_max_unknown
                         print(f"[GROUP CONFIRMED] Known: {final_known}, Unknown count: {final_unknown}")
@@ -1017,14 +1020,21 @@ async def websocket_endpoint(websocket: WebSocket):
                     await broadcast_event("veda_status", {"active": is_veda_active})
 
                     if is_veda_active:
-                        if active_session is None and not is_processing:
-                            print("[WS] Starting Veda group visit session and greeting pipeline...")
+                        active_session = None
+                        group_visit_state = "idle"
+                        is_processing = False
+                        if config.enable_camera:
+                            print("[WS] Veda is ACTIVE • Hardware camera is now actively watching for visitors walking in...")
+                            await broadcast_event("state_change", {"state": "idle", "text": "Watching for Visitors..."})
+                        else:
+                            print("[WS] Camera disabled in config • Starting fallback greeting pipeline...")
                             asyncio.create_task(start_group_session_async([], 0))
                     else:
                         close_camera()
                         active_session = None
                         group_visit_state = "idle"
                         voice_service.is_speaking = False
+                        await broadcast_event("state_change", {"state": "idle", "text": "Veda Paused"})
                 elif event_type in ("user_text", "user_message"):
                     user_input = msg.get("text") or msg.get("data", {}).get("text")
                     if user_input and user_input.strip():
