@@ -161,6 +161,49 @@ def extract_person_name(text: str) -> str:
     return cleaned
 
 
+def format_person_salutation(name: str) -> str:
+    """
+    Assign specific salutation:
+    - If professor / faculty / dean / chancellor: 'Professor <Name>'
+    - If founder / trustee / donor / guest: '<Name>' (just their name)
+    """
+    if not name:
+        return ""
+    cleaned = name.strip()
+    # Normalize 'Dr.' or existing 'Prof' prefix if present
+    base_name = re.sub(r"^dr\.?\s+", "", cleaned, flags=re.IGNORECASE).strip()
+    if base_name.lower().startswith(("prof.", "professor ", "prof ")):
+        return base_name
+
+    category = ""
+    designation = ""
+
+    # Look up in loaded plaksha dataset
+    person = find_plaksha_person(base_name) or find_plaksha_person(cleaned)
+    if person:
+        category = (person.category or "").lower()
+        designation = (person.designation or "").lower()
+    elif plaksha_data is not None:
+        matches = plaksha_data[plaksha_data["Name"].str.lower().isin([cleaned.lower(), base_name.lower()])]
+        if not matches.empty:
+            category = str(matches.iloc[0].get("Category", "")).lower()
+            designation = str(matches.iloc[0].get("Designation", "")).lower()
+
+    founder_keywords = ["founder", "trustee", "donor", "patron"]
+    is_founder_trustee = any(k in category for k in founder_keywords)
+
+    faculty_keywords = ["faculty", "professor", "dean", "chancellor", "director", "chair", "lecturer"]
+    is_faculty = any(k in category for k in faculty_keywords) or any(k in designation for k in faculty_keywords)
+
+    if is_founder_trustee and not ("faculty" in category or "professor" in designation):
+        return base_name
+
+    if is_faculty or "professor" in designation or "dean" in designation or "chancellor" in designation:
+        return f"Professor {base_name}"
+
+    return base_name
+
+
 # ================= Initialization =================
 def load_data():
     """Load Master CSV, Scraped Plaksha Dataset, and known face encodings."""
@@ -353,9 +396,10 @@ async def handle_conversation_turn(user_text: str):
                 # User chose to chat with Veda!
                 if current_group_known:
                     known_person = current_group_known[0]
-                    active_session = known_person
+                    known_salutation = format_person_salutation(known_person)
+                    active_session = known_salutation
                     group_visit_state = "individual_chat"
-                    chat_intro = f"I would love to chat! {known_person}, what would you or the group like to explore first?"
+                    chat_intro = f"I would love to chat! {known_salutation}, what would you or the group like to explore first?"
                     await broadcast_event("ai_response", {"text": chat_intro})
                     await voice_service.speak(chat_intro, broadcast_event)
                     return
@@ -497,7 +541,7 @@ async def start_group_session_async(known_names_detected: List[str], unknown_cou
     unknown_visitor_name = ""
 
     total_people = len(known_names_detected) + unknown_count
-    primary_name = known_names_detected[0] if known_names_detected else "Group Visit"
+    primary_name = format_person_salutation(known_names_detected[0]) if known_names_detected else "Group Visit"
     active_session = primary_name
 
     await broadcast_event("face_detected", {
@@ -508,17 +552,22 @@ async def start_group_session_async(known_names_detected: List[str], unknown_cou
     })
 
     try:
-        # 1. Determine Welcome line
-        if known_names_detected and unknown_count == 0:
-            if len(known_names_detected) == 1:
-                welcome_line = f"Namaste {known_names_detected[0]}! Welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
+        # 1. Determine Welcome line with accurate salutations
+        if known_names_detected:
+            formatted_names = [format_person_salutation(n) for n in known_names_detected]
+            if len(formatted_names) == 1:
+                names_joined = formatted_names[0]
+            elif len(formatted_names) == 2:
+                names_joined = f"{formatted_names[0]} and {formatted_names[1]}"
             else:
-                names_joined = " and ".join(known_names_detected) if len(known_names_detected) <= 2 else f"{', '.join(known_names_detected[:-1])}, and {known_names_detected[-1]}"
+                names_joined = f"{', '.join(formatted_names[:-1])}, and {formatted_names[-1]}"
+
+            if unknown_count == 0:
                 welcome_line = f"Namaste {names_joined}! Welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
-        elif known_names_detected and unknown_count > 0:
-            names_joined = " and ".join(known_names_detected)
-            welcome_line = f"Hello everyone, and a warm Namaste to {names_joined}! Welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
+            else:
+                welcome_line = f"Hello everyone, and a warm Namaste to {names_joined}! Welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
         else:
+            # Unable to recognise even a single person
             welcome_line = "Hello everyone! A very warm welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
 
         # 2. Build full greeting speech
