@@ -863,16 +863,16 @@ async def startup_event():
 
 @app.get("/")
 def index():
+    html_file = static_path / "index.html"
+    if html_file.exists():
+        with open(html_file, "r") as f:
+            return HTMLResponse(f.read())
     if HTI_WEB_DIR.exists():
         hti_index = HTI_WEB_DIR / "index.html"
         if hti_index.exists():
             with open(hti_index, "r") as f:
                 return HTMLResponse(f.read())
-    html_file = static_path / "index.html"
-    if html_file.exists():
-        with open(html_file, "r") as f:
-            return HTMLResponse(f.read())
-    return HTMLResponse("<h1>HTI Lab Veda (Pydantic AI) Running</h1>")
+    return HTMLResponse("<h1>HTI Lab Veda Running</h1>")
 
 
 @app.post("/api/upload-avatar")
@@ -1024,8 +1024,10 @@ async def websocket_endpoint(websocket: WebSocket):
             print("[WS] All web clients disconnected. Falling back to system afplay.")
 
 
-# Mount root static fallback for UI assets (style.css, app.js, fonts, etc.)
-if HTI_WEB_DIR.exists():
+# Mount root static fallback - prioritizing static folder interface
+if static_path.exists():
+    app.mount("/", StaticFiles(directory=str(static_path), html=True), name="root_static")
+elif HTI_WEB_DIR.exists():
     app.mount("/", StaticFiles(directory=str(HTI_WEB_DIR), html=True), name="root_web")
 
 

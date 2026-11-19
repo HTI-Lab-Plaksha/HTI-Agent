@@ -28,6 +28,7 @@ env/
 # Temporary files & logs
 *.log
 *.tmp
+*.zip
 temp_*.mp3
 recording.wav
 
