@@ -119,8 +119,8 @@ function initThree() {
     // Ambient floating particles
     setupParticles();
 
-    // Load Avatar GLB Model
-    loadAvatarModel('/static/avatar.glb');
+    // Load Avatar GLB Model (relative path works for both root and /static/ paths)
+    loadAvatarModel('avatar.glb');
 
     // Event Listeners
     window.addEventListener('resize', onWindowResize);
@@ -260,9 +260,9 @@ function loadAvatarModel(modelUrl) {
         },
         (error) => {
             console.error('[AVATAR] Error loading ' + modelUrl + ':', error);
-            if (modelUrl !== '/static/avatar_original.glb') {
-                console.log('[AVATAR] Retrying with original model /static/avatar_original.glb...');
-                loadAvatarModel('/static/avatar_original.glb');
+            if (modelUrl !== 'avatar_original.glb' && modelUrl !== '/static/avatar_original.glb') {
+                console.log('[AVATAR] Retrying with original model avatar_original.glb...');
+                loadAvatarModel('avatar_original.glb');
             } else {
                 statusLabel.textContent = 'Model Loading Error';
             }
@@ -275,13 +275,13 @@ function setCameraFraming(portrait = true, animate = true) {
     let targetPos, targetLookAt;
 
     if (portrait) {
-        // Tight torso-and-above close portrait framing (head, neck, shoulders)
-        targetPos = new THREE.Vector3(0, 1.50, 0.62);
-        targetLookAt = new THREE.Vector3(0, 1.48, 0.05);
+        // Natural portrait framing (head, neck, shoulders & upper chest)
+        targetPos = new THREE.Vector3(0, 1.48, 1.20);
+        targetLookAt = new THREE.Vector3(0, 1.40, 0.05);
     } else {
-        // Medium framing (chest/torso and above, never lower body)
-        targetPos = new THREE.Vector3(0, 1.44, 0.90);
-        targetLookAt = new THREE.Vector3(0, 1.42, 0.05);
+        // Medium framing (waist and above)
+        targetPos = new THREE.Vector3(0, 1.35, 1.80);
+        targetLookAt = new THREE.Vector3(0, 1.20, 0.05);
     }
 
     if (animate && controls) {

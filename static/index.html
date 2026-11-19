@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HTI Lab • Veda AI Avatar</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="style.css">
     
     <!-- Three.js and Loaders with CDN Fallbacks -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -80,51 +80,6 @@
             </div>
         </header>
 
-        <!-- Right: Glassmorphic Conversational Chat Drawer -->
-        <div id="chatDrawer" class="chat-drawer">
-            <div class="chat-header">
-                <div class="chat-title-group">
-                    <span class="chat-title">Conversational Stream</span>
-                    <span class="chat-badge" id="chatBadge">Online</span>
-                </div>
-                <button id="chatCloseBtn" class="chat-close-btn" title="Close Panel">✕</button>
-            </div>
-
-            <!-- Scrollable Message List -->
-            <div id="chatMessages" class="chat-messages">
-                <div class="chat-bubble agent">
-                    <span class="bubble-meta">Veda (AI Guide)</span>
-                    <p>Namaste! I am Veda, your conversational AI persona for the HTI Lab at Plaksha University. Press <strong>"Start Veda"</strong> above or type below to explore our lab, research, and demonstrations!</p>
-                </div>
-            </div>
-
-            <!-- Quick Suggestion Chips -->
-            <div class="chat-chips-row">
-                <button class="chat-chip" data-text="What is the mission and vision of the HTI Lab?">🏛️ Lab Vision</button>
-                <button class="chat-chip" data-text="What live demonstrations are available in the lab today?">🚀 Live Demos</button>
-                <button class="chat-chip" data-text="Can you explain the ATLAS assistive navigation and Dhvani projects?">🤖 ATLAS & Dhvani</button>
-                <button class="chat-chip" data-text="Who directs the HTI Lab?">👨‍🏫 Dr. Shashi Shekhar Jha</button>
-                <button class="chat-chip" data-text="How was your day so far?">😊 How was your day?</button>
-            </div>
-
-            <!-- Input Bar -->
-            <form id="chatForm" class="chat-input-bar">
-                <button type="button" id="btnMic" class="chat-btn-icon chat-btn-mic" title="Voice Input (Microphone)">
-                    🎙️
-                </button>
-                <input 
-                    type="text" 
-                    id="chatInput" 
-                    class="chat-input" 
-                    placeholder="Ask Veda anything..." 
-                    autocomplete="off"
-                />
-                <button type="submit" class="chat-btn-icon chat-btn-send" title="Send Message">
-                    ➤
-                </button>
-            </form>
-        </div>
-
         <!-- Bottom Ambient Status Pill -->
         <footer class="bottom-bar">
             <div id="statusPill" class="status-aura-pill" style="cursor: pointer;" title="Click to trigger test speech">
@@ -140,6 +95,51 @@
                 </div>
             </div>
         </footer>
+    </div>
+
+    <!-- Right: Floating Glassmorphic Conversational Chat Drawer -->
+    <div id="chatDrawer" class="chat-drawer">
+        <div class="chat-header">
+            <div class="chat-title-group">
+                <span class="chat-title">Conversational Stream</span>
+                <span class="chat-badge" id="chatBadge">Online</span>
+            </div>
+            <button id="chatCloseBtn" class="chat-close-btn" title="Close Panel">✕</button>
+        </div>
+
+        <!-- Scrollable Message List -->
+        <div id="chatMessages" class="chat-messages">
+            <div class="chat-bubble agent">
+                <span class="bubble-meta">Veda (AI Guide)</span>
+                <p>Namaste! I am Veda, your conversational AI persona for the HTI Lab at Plaksha University. Press <strong>"Start Veda"</strong> above or type below to explore our lab, research, and demonstrations!</p>
+            </div>
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="chat-chips-row">
+            <button class="chat-chip" data-text="What is the mission and vision of the HTI Lab?">🏛️ Lab Vision</button>
+            <button class="chat-chip" data-text="What live demonstrations are available in the lab today?">🚀 Live Demos</button>
+            <button class="chat-chip" data-text="Can you explain the ATLAS assistive navigation and Dhvani projects?">🤖 ATLAS & Dhvani</button>
+            <button class="chat-chip" data-text="Who directs the HTI Lab?">👨‍🏫 Dr. Shashi Shekhar Jha</button>
+            <button class="chat-chip" data-text="How was your day so far?">😊 How was your day?</button>
+        </div>
+
+        <!-- Input Bar -->
+        <form id="chatForm" class="chat-input-bar">
+            <button type="button" id="btnMic" class="chat-btn-icon chat-btn-mic" title="Voice Input (Microphone)">
+                🎙️
+            </button>
+            <input 
+                type="text" 
+                id="chatInput" 
+                class="chat-input" 
+                placeholder="Ask Veda anything..." 
+                autocomplete="off"
+            />
+            <button type="submit" class="chat-btn-icon chat-btn-send" title="Send Message">
+                ➤
+            </button>
+        </form>
     </div>
 
     <!-- Picture-in-Picture Camera Feed (Toggled via Camera Icon) -->
@@ -162,6 +162,6 @@
         </div>
     </div>
 
-    <script src="/static/app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
