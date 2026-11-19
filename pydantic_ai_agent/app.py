@@ -399,6 +399,7 @@ async def handle_conversation_turn(user_text: str):
                     "1. Greet them warmly by name in 1 sentence. "
                     "2. Ask if they mind giving a short introduction about themselves. "
                     "3. CRITICAL: You are female assistant Veda. Always use feminine Hindi grammar ('samajh gayi', 'kar sakti hoon'). Match their language! "
+                    "4. NEVER write in Urdu or Perso-Arabic script. Use Devanagari Hindi, Hinglish, or English. "
                     "Keep under 18 words for speech."
                 )
                 result = await veda_agent.run(ask_prompt, deps=deps)
@@ -603,10 +604,25 @@ def transcribe_audio(audio_bytes: bytes) -> str:
         transcription = groq_client.audio.transcriptions.create(
             file=("recording.wav", wav_buffer.read()),
             model=config.stt_model,
-            response_format="text"
-            # Omit language parameter so Whisper auto-detects English, Hindi, and multilingual audio
+            response_format="text",
+            prompt="Hindi in Devanagari script, Hinglish, or English. Plaksha University HTI Lab Veda Maan Kumawat Dr. Shashi Shekhar Jha ATLAS Dhvani."
         )
-        return transcription.strip() if isinstance(transcription, str) else str(transcription).strip()
+        text = transcription.strip() if isinstance(transcription, str) else str(transcription).strip()
+
+        # If Whisper auto-detected Urdu and produced Perso-Arabic script, re-transcribe with language='hi'
+        if re.search(r"[\u0600-\u06FF]", text):
+            print(f"[STT] Detected Urdu script '{text}', re-transcribing with language='hi' for Devanagari Hindi...")
+            wav_buffer.seek(0)
+            transcription_hi = groq_client.audio.transcriptions.create(
+                file=("recording.wav", wav_buffer.read()),
+                model=config.stt_model,
+                response_format="text",
+                language="hi",
+                prompt="Hindi in Devanagari script or English."
+            )
+            text = transcription_hi.strip() if isinstance(transcription_hi, str) else str(transcription_hi).strip()
+
+        return text
     except Exception as e:
         print(f"[STT] Whisper error: {e}")
         return ""
