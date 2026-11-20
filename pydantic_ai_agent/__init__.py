@@ -1,3 +1,3 @@
 """
-HTI Lab Kaveri Agent - Pydantic AI Edition
+HTI Lab Veda Agent - Pydantic AI Edition
 """
