@@ -144,7 +144,10 @@
 
     <!-- Picture-in-Picture Camera Feed (Toggled via Camera Icon) -->
     <div id="pipCamera" class="pip-camera-container hidden">
-        <span class="pip-badge">Vision AI</span>
+        <div class="pip-header">
+            <span class="pip-badge">Vision AI • USB Webcam</span>
+            <button id="pipCloseBtn" class="pip-close-btn" title="Close Camera Feed">✕</button>
+        </div>
         <img id="pipCameraFeed" class="pip-camera-feed" alt="Camera Feed">
     </div>
 

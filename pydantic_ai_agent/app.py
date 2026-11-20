@@ -846,11 +846,11 @@ def camera_loop():
                 time.sleep(0.5)
                 continue
 
-            # Open hardware camera on demand only when Veda is explicitly started
+            # Open hardware camera on demand
             if camera is None or not camera.isOpened():
                 open_camera()
                 if camera is None or not camera.isOpened():
-                    time.sleep(1.0)
+                    time.sleep(0.5)
                     continue
 
             ret, frame = camera.read()
@@ -997,6 +997,8 @@ async def save_avatar(request: Request):
 
 async def generate_mjpeg():
     """Stream cached camera frames asynchronously without thread blocking."""
+    if camera is None or not camera.isOpened():
+        open_camera()
     try:
         while True:
             with frame_lock:

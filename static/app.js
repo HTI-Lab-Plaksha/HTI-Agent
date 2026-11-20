@@ -862,16 +862,26 @@ if (chatCloseBtn && chatDrawer) {
 
 cameraToggleBtn.addEventListener('click', () => {
     const isHidden = pipCamera.classList.toggle('hidden');
-    cameraToggleBtn.classList.toggle('active');
+    cameraToggleBtn.classList.toggle('active', !isHidden);
     const pipFeed = document.getElementById('pipCameraFeed');
     if (pipFeed) {
         if (!isHidden) {
-            pipFeed.src = '/video_feed';
+            pipFeed.src = '/video_feed?t=' + Date.now();
         } else {
             pipFeed.src = '';
         }
     }
 });
+
+const pipCloseBtn = document.getElementById('pipCloseBtn');
+if (pipCloseBtn) {
+    pipCloseBtn.addEventListener('click', () => {
+        pipCamera.classList.add('hidden');
+        cameraToggleBtn.classList.remove('active');
+        const pipFeed = document.getElementById('pipCameraFeed');
+        if (pipFeed) pipFeed.src = '';
+    });
+}
 
 audioToggleBtn.addEventListener('click', () => {
     if (!audioCtx) initAudio();
