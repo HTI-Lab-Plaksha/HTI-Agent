@@ -787,11 +787,29 @@ frame_lock: threading.Lock = threading.Lock()
 def open_camera():
     global camera
     if camera is None or not camera.isOpened():
-        try:
-            camera = cv2.VideoCapture(config.camera_index)
-            print(f"[CAMERA] Hardware webcam opened on index {config.camera_index}")
-        except Exception as e:
-            print(f"[CAMERA] Open error: {e}")
+        # Prioritize configured camera index (default 1 for USB webcam) with fallback
+        target_indices = [config.camera_index]
+        for alt in (1, 0):
+            if alt not in target_indices:
+                target_indices.append(alt)
+
+        for idx in target_indices:
+            try:
+                cap = cv2.VideoCapture(idx)
+                if cap.isOpened():
+                    ret, _ = cap.read()
+                    if ret:
+                        camera = cap
+                        device_label = "External USB Webcam" if idx == 1 else "Built-in Camera"
+                        print(f"[CAMERA] Hardware webcam opened on index {idx} ({device_label})")
+                        break
+                    else:
+                        cap.release()
+            except Exception as e:
+                print(f"[CAMERA] Failed opening camera index {idx}: {e}")
+
+        if camera is None or not camera.isOpened():
+            print("[CAMERA] Error: Could not open any available camera device.")
             camera = None
 
 
