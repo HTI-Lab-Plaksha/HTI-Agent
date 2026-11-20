@@ -787,8 +787,8 @@ frame_lock: threading.Lock = threading.Lock()
 def open_camera():
     global camera
     if camera is None or not camera.isOpened():
-        # Hardcoded to prioritize the external USB webcam (index 1)
-        usb_idx = int(os.getenv("CAMERA_INDEX", "1"))
+        # OpenCV on macOS maps index 0 to the external USB Logitech C922 webcam (pointing at the door)
+        usb_idx = int(os.getenv("CAMERA_INDEX", "0"))
         try:
             print(f"[CAMERA] Opening external USB webcam on index {usb_idx}...")
             cap = cv2.VideoCapture(usb_idx)
@@ -803,13 +803,13 @@ def open_camera():
         except Exception as e:
             print(f"[CAMERA] Failed opening USB webcam on index {usb_idx}: {e}")
 
-        # Fallback to index 0 only if USB webcam is physically disconnected
+        # Fallback to index 1 only if USB webcam is physically disconnected
         try:
-            print("[CAMERA] USB webcam not accessible on index 1, attempting fallback to built-in camera index 0...")
-            cap = cv2.VideoCapture(0)
+            print("[CAMERA] USB webcam not accessible on index 0, attempting fallback to camera index 1...")
+            cap = cv2.VideoCapture(1)
             if cap.isOpened():
                 camera = cap
-                print("[CAMERA] Opened fallback camera on index 0 (Built-in Camera)")
+                print("[CAMERA] Opened fallback camera on index 1 (Built-in Camera)")
         except Exception as e:
             print(f"[CAMERA] Fallback failed: {e}")
 

@@ -83,7 +83,7 @@ class AppConfig(BaseModel):
     face_distance_threshold: float = 0.55
     consecutive_frames: int = 2
     process_nth_frame: int = 2
-    camera_index: int = int(os.getenv("CAMERA_INDEX", "1"))
+    camera_index: int = int(os.getenv("CAMERA_INDEX", "0"))
     enable_camera: bool = os.getenv("ENABLE_CAMERA", "1").lower() in ("1", "true", "yes")
     
     stt_model: str = "whisper-large-v3"
