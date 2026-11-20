@@ -552,23 +552,8 @@ async def start_group_session_async(known_names_detected: List[str], unknown_cou
     })
 
     try:
-        # 1. Determine Welcome line with accurate salutations
-        if known_names_detected:
-            formatted_names = [format_person_salutation(n) for n in known_names_detected]
-            if len(formatted_names) == 1:
-                names_joined = formatted_names[0]
-            elif len(formatted_names) == 2:
-                names_joined = f"{formatted_names[0]} and {formatted_names[1]}"
-            else:
-                names_joined = f"{', '.join(formatted_names[:-1])}, and {formatted_names[-1]}"
-
-            if unknown_count == 0:
-                welcome_line = f"Namaste {names_joined}! Welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
-            else:
-                welcome_line = f"Hello everyone, and a warm Namaste to {names_joined}! Welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
-        else:
-            # Unable to recognise even a single person
-            welcome_line = "Hello everyone! A very warm welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
+        # 1. Universal greeting without listing individual names
+        welcome_line = "Hello everyone! A very warm welcome to the Human-Technology Interaction Lab at Plaksha University. I am Veda, your AI lab assistant."
 
         # 2. Build full greeting speech
         greeting_speech = (
