@@ -787,30 +787,31 @@ frame_lock: threading.Lock = threading.Lock()
 def open_camera():
     global camera
     if camera is None or not camera.isOpened():
-        # Prioritize configured camera index (default 1 for USB webcam) with fallback
-        target_indices = [config.camera_index]
-        for alt in (1, 0):
-            if alt not in target_indices:
-                target_indices.append(alt)
+        # Hardcoded to prioritize the external USB webcam (index 1)
+        usb_idx = int(os.getenv("CAMERA_INDEX", "1"))
+        try:
+            print(f"[CAMERA] Opening external USB webcam on index {usb_idx}...")
+            cap = cv2.VideoCapture(usb_idx)
+            if cap.isOpened():
+                ret, _ = cap.read()
+                if ret:
+                    camera = cap
+                    print(f"[CAMERA] Successfully opened external USB webcam on index {usb_idx}!")
+                    return
+                else:
+                    cap.release()
+        except Exception as e:
+            print(f"[CAMERA] Failed opening USB webcam on index {usb_idx}: {e}")
 
-        for idx in target_indices:
-            try:
-                cap = cv2.VideoCapture(idx)
-                if cap.isOpened():
-                    ret, _ = cap.read()
-                    if ret:
-                        camera = cap
-                        device_label = "External USB Webcam" if idx == 1 else "Built-in Camera"
-                        print(f"[CAMERA] Hardware webcam opened on index {idx} ({device_label})")
-                        break
-                    else:
-                        cap.release()
-            except Exception as e:
-                print(f"[CAMERA] Failed opening camera index {idx}: {e}")
-
-        if camera is None or not camera.isOpened():
-            print("[CAMERA] Error: Could not open any available camera device.")
-            camera = None
+        # Fallback to index 0 only if USB webcam is physically disconnected
+        try:
+            print("[CAMERA] USB webcam not accessible on index 1, attempting fallback to built-in camera index 0...")
+            cap = cv2.VideoCapture(0)
+            if cap.isOpened():
+                camera = cap
+                print("[CAMERA] Opened fallback camera on index 0 (Built-in Camera)")
+        except Exception as e:
+            print(f"[CAMERA] Fallback failed: {e}")
 
 
 def close_camera():
@@ -839,14 +840,21 @@ def camera_loop():
 
     while True:
         try:
-            # If camera is disabled in config or Veda is paused, ensure camera is released
-            if not config.enable_camera or not is_veda_active:
+            # If camera is disabled in config, release camera
+            if not config.enable_camera:
                 if camera is not None:
                     close_camera()
                 time.sleep(0.5)
                 continue
 
-            # Open hardware camera on demand
+            # Keep camera open if Veda is active OR if clients are connected to UI
+            if not is_veda_active and len(active_websockets) == 0:
+                if camera is not None:
+                    close_camera()
+                time.sleep(0.5)
+                continue
+
+            # Open hardware camera on demand (prioritizing index 1 USB webcam)
             if camera is None or not camera.isOpened():
                 open_camera()
                 if camera is None or not camera.isOpened():
@@ -1022,7 +1030,7 @@ async def get_status():
         "status": "success",
         "active": is_veda_active,
         "group_visit_state": group_visit_state,
-        "current_person": current_person
+        "current_person": active_session or ""
     })
 
 
